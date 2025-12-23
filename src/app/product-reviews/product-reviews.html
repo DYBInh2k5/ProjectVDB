@@ -1,0 +1,101 @@
+<div class="container-fluid px-4">
+  <h1 class="mt-4">Đánh giá sản phẩm</h1>
+  <ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item"><a [routerLink]="['/home']">Home</a></li>
+    <li class="breadcrumb-item"><a [routerLink]="['/product', productId]">Product</a></li>
+    <li class="breadcrumb-item active">Reviews</li>
+  </ol>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show">
+    {{ error }}
+    <button type="button" class="btn-close" (click)="error = null"></button>
+  </div>
+  <div *ngIf="success" class="alert alert-success alert-dismissible fade show">
+    {{ success }}
+    <button type="button" class="btn-close" (click)="success = null"></button>
+  </div>
+
+  <!-- Review Summary -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4 text-center border-end">
+          <h2 class="display-4 mb-0">{{ getAverageRating() | number: '1.1-1' }}</h2>
+          <div class="mb-2">
+            <i *ngFor="let star of getRatingStars(getAverageRating())" [class]="star"></i>
+          </div>
+          <p class="text-muted">{{ reviews.length }} đánh giá</p>
+        </div>
+        <div class="col-md-8">
+          <h5 class="mb-3">Viết đánh giá của bạn</h5>
+          <form [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+            <div class="mb-3">
+              <label class="form-label">Đánh giá của bạn</label>
+              <div class="star-rating">
+                <i *ngFor="let star of [1,2,3,4,5]" 
+                   [class]="getStarClass(star)"
+                   (click)="setRating(star)"
+                   (mouseenter)="setHoverRating(star)"
+                   (mouseleave)="setHoverRating(0)"
+                   style="cursor: pointer; font-size: 1.5rem; margin-right: 0.25rem;"></i>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Tiêu đề</label>
+              <input type="text" class="form-control" formControlName="title" placeholder="Tóm tắt đánh giá">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nhận xét</label>
+              <textarea rows="4" class="form-control" formControlName="comment" placeholder="Chi tiết về trải nghiệm của bạn..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting || !reviewForm.valid">
+              <span *ngIf="!submitting">Gửi đánh giá</span>
+              <span *ngIf="submitting">
+                <span class="spinner-border spinner-border-sm me-2"></span>Đang gửi...
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews List -->
+  <div class="card">
+    <div class="card-header">
+      <h5 class="m-0">Tất cả đánh giá</h5>
+    </div>
+    <div class="card-body">
+      <div *ngIf="loading" class="text-center py-4">
+        <div class="spinner-border text-primary"></div>
+        <p class="mt-2">Đang tải...</p>
+      </div>
+
+      <div *ngIf="!loading && reviews.length === 0" class="text-center py-4 text-muted">
+        <i class="fas fa-comments fa-3x mb-3"></i>
+        <p>Chưa có đánh giá nào. Hãy là người đầu tiên!</p>
+      </div>
+
+      <div *ngFor="let review of reviews" class="review-item border-bottom pb-3 mb-3">
+        <div class="d-flex align-items-start">
+          <img [src]="review.userAvatar || 'https://via.placeholder.com/50'" 
+               class="rounded-circle me-3" 
+               width="50" 
+               height="50"
+               alt="Avatar">
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="mb-0">{{ review.userName }}</h6>
+              <small class="text-muted">{{ review.createdAt.toDate() | date: 'dd/MM/yyyy' }}</small>
+            </div>
+            <div class="mb-2">
+              <i *ngFor="let star of getRatingStars(review.rating)" [class]="star" style="font-size: 0.875rem;"></i>
+            </div>
+            <h6 class="mb-1">{{ review.title }}</h6>
+            <p class="mb-0 text-muted">{{ review.comment }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

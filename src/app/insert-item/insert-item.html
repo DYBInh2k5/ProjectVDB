@@ -1,0 +1,67 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2>Insert Item</h2>
+            <form [formGroup]="frmInsert" (ngSubmit)="SubmitInsert()">
+                
+                <div class="form-group mb-3">
+                    <label for="id">Item ID</label>
+                    <input type="text" class="form-control" id="id" placeholder="Enter ID"
+                           formControlName="id" [class.is-invalid]="frmInsert.get('id')?.invalid && (frmInsert.get('id')?.dirty || frmInsert.get('id')?.touched)">
+                    <div *ngIf="frmInsert.get('id')?.invalid && (frmInsert.get('id')?.dirty || frmInsert.get('id')?.touched)">
+                      <small *ngIf="frmInsert.get('id')?.hasError('required')" class="text-danger">ID is required.</small>
+                      <small *ngIf="frmInsert.get('id')?.hasError('minlength')" class="text-danger">ID must be at least 4 characters.</small>
+                    </div>
+                </div>
+
+
+                <div class="form-group mb-3">
+                                        <label for="name">Item Name</label>
+                                        <input type="text" class="form-control" id="name" placeholder="Enter Name"
+                                                     formControlName="name" [class.is-invalid]="frmInsert.get('name')?.invalid && (frmInsert.get('name')?.dirty || frmInsert.get('name')?.touched)">
+                                        <div *ngIf="frmInsert.get('name')?.invalid && (frmInsert.get('name')?.dirty || frmInsert.get('name')?.touched)">
+                                            <small *ngIf="frmInsert.get('name')?.hasError('required')" class="text-danger">Name is required.</small>
+                                        </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                        <label for="description">Description</label>
+                                        <textarea class="form-control" id="description" placeholder="Enter description" rows="3"
+                                                  formControlName="description"></textarea>
+                                </div>
+
+                                <div class="row">
+                                  <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                      <label for="price">Price</label>
+                                      <input type="number" class="form-control" id="price" placeholder="0" step="0.01"
+                                             formControlName="price">
+                                    </div>
+                                  </div>
+                                  <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                      <label for="quantity">Quantity</label>
+                                      <input type="number" class="form-control" id="quantity" placeholder="0"
+                                             formControlName="quantity">
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                        <label for="status">Status</label>
+                                        <select class="form-select" id="status" formControlName="status">
+                                            <option value="in-stock">In stock</option>
+                                            <option value="out-of-stock">Out of stock</option>
+                                        </select>
+                                </div>
+
+                <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+                <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+                <button type="submit" class="btn btn-primary" [disabled]="frmInsert.invalid">
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

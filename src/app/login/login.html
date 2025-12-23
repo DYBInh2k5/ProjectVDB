@@ -1,0 +1,51 @@
+<div class="bg-primary d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+  <div class="row justify-content-center" style="width: 100%;">
+    <div class="col-lg-5">
+      <div class="card shadow-lg border-0 rounded-lg mt-5 mb-5">
+        <div class="card-header"><h3 class="text-center font-weight-light my-4">Login</h3></div>
+        <div class="card-body">
+          <form [formGroup]="frmLogin" (ngSubmit)="submitLogin()">
+            <div *ngIf="errorMessage" class="alert alert-danger mb-3">{{ errorMessage }}</div>
+            <div *ngIf="isSubmitting" class="alert alert-info mb-3">Logging in…</div>
+
+            <div class="form-floating mb-3">
+              <input id="email" type="email" class="form-control" placeholder="name@example.com"
+                     formControlName="email" [class.is-invalid]="frmLogin.get('email')?.invalid && (frmLogin.get('email')?.dirty || frmLogin.get('email')?.touched)">
+              <label for="email">Email address</label>
+              <div *ngIf="frmLogin.get('email')?.invalid && (frmLogin.get('email')?.dirty || frmLogin.get('email')?.touched)" class="mt-2">
+                <small *ngIf="frmLogin.get('email')?.hasError('required')" class="text-danger">Email is required.</small>
+                <small *ngIf="frmLogin.get('email')?.hasError('email')" class="text-danger">Please enter a valid email.</small>
+              </div>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input id="password" type="password" class="form-control" placeholder="Enter password"
+                     formControlName="password" [class.is-invalid]="frmLogin.get('password')?.invalid && (frmLogin.get('password')?.dirty || frmLogin.get('password')?.touched)">
+              <label for="password">Password</label>
+              <div *ngIf="frmLogin.get('password')?.invalid && (frmLogin.get('password')?.dirty || frmLogin.get('password')?.touched)" class="mt-2">
+                <small *ngIf="frmLogin.get('password')?.hasError('required')" class="text-danger">Password is required.</small>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+              <a class="small" routerLink="/register">Need an account? Sign up!</a>
+              <button type="submit" [disabled]="frmLogin.invalid || isSubmitting" class="btn btn-primary">
+                <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Login
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-3 pt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary w-100" (click)="loginWithGoogle()" [disabled]="isSubmitting">
+              <i class="fab fa-google me-2"></i>Login with Google
+            </button>
+          </div>
+        </div>
+        <div class="card-footer text-center py-3">
+          <div class="small"><a routerLink="/register">Need an account? Sign up!</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

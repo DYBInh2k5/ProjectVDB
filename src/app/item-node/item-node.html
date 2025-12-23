@@ -1,0 +1,176 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+      <h2 class="mb-4">Items List</h2>
+      <a class="btn btn-primary" [routerLink]="['/insert']">
+        <i class="fas fa-plus me-1"></i> Thêm Item
+      </a>
+      
+      <!-- Search Bar -->
+      <div class="form-group mb-4">
+        <input 
+          type="text" 
+          class="form-control form-control-lg" 
+          placeholder="Search by name or ID..."
+          [(ngModel)]="searchQuery"
+          (input)="onSearchChange()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <label class="form-label">Trạng thái</label>
+      <select class="form-select" [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="">Tất cả</option>
+        <option value="in-stock">Còn hàng</option>
+        <option value="out-of-stock">Hết hàng</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Danh mục</label>
+      <select class="form-select" [(ngModel)]="filterCategory" (change)="onFilterChange()">
+        <option value="">Tất cả</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Giá từ</label>
+      <input type="number" class="form-control" [(ngModel)]="filterMinPrice" (input)="onFilterChange()" min="0">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Giá đến</label>
+      <input type="number" class="form-control" [(ngModel)]="filterMaxPrice" (input)="onFilterChange()" min="0">
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button class="btn btn-secondary w-100" (click)="clearFilters()">Xóa bộ lọc</button>
+    </div>
+  </div>
+
+  <!-- Edit Panel -->
+  <div *ngIf="editMode" class="row mb-4">
+    <div class="col-lg-6">
+      <div class="card shadow-lg">
+        <div class="card-header">
+          <h5 class="mb-0">Edit Item</h5>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="editFrm" (ngSubmit)="saveEdit()">
+            <div class="form-group mb-3">
+              <label for="edit-id">ID</label>
+              <input id="edit-id" type="text" class="form-control" formControlName="id" readonly>
+            </div>
+            <div class="form-floating mb-3">
+              <input id="edit-name" type="text" class="form-control" formControlName="name" 
+                     [class.is-invalid]="editFrm.get('name')?.invalid && editFrm.get('name')?.touched">
+              <label for="edit-name">Name</label>
+              <div *ngIf="editFrm.get('name')?.invalid && editFrm.get('name')?.touched">
+                <small class="text-danger">Name is required.</small>
+              </div>
+            </div>
+            <div class="form-floating mb-3">
+              <textarea id="edit-desc" class="form-control" placeholder="Description" formControlName="description" style="height: 100px;"></textarea>
+              <label for="edit-desc">Description</label>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-floating mb-3">
+                  <input id="edit-price" type="number" class="form-control" placeholder="0" step="0.01" formControlName="price">
+                  <label for="edit-price">Price</label>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-floating mb-3">
+                  <input id="edit-qty" type="number" class="form-control" placeholder="0" formControlName="quantity">
+                  <label for="edit-qty">Quantity</label>
+                </div>
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <label for="edit-status">Status</label>
+              <select id="edit-status" class="form-select" formControlName="status">
+                <option value="in-stock">In stock</option>
+                <option value="out-of-stock">Out of stock</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary" [disabled]="editFrm.invalid">Save</button>
+              <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card shadow-lg">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">{{ filteredItems.length }} Item(s)</h5>
+            <div class="d-flex align-items-center gap-2">
+              <span class="text-muted">Hiển thị</span>
+              <select class="form-select form-select-sm w-auto" [(ngModel)]="pageSize" (change)="changePageSize(pageSize)">
+                <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+              </select>
+              <span class="text-muted">/ trang</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="filteredItems.length === 0" class="p-4 text-center text-muted">
+            <p>No items found. <a routerLink="/insert">Create one</a></p>
+          </div>
+          
+          <table class="table mb-0" *ngIf="filteredItems.length > 0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th class="text-end" style="width: 200px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let it of paginatedItems">
+                <td><code>{{ it.id }}</code></td>
+                <td>{{ it.name }}<br><small class="text-muted">{{ it.description }}</small></td>
+                <td>${{ it.price | number: '1.2-2' }}</td>
+                <td>{{ it.quantity }}</td>
+                <td>
+                  <span [class]="getStatusBadgeClass(it.status)">
+                    {{ getStatusLabel(it.status) }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-outline-primary me-1" (click)="startEdit(it)">Edit</button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="deleteItem(it.id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center" *ngIf="filteredItems.length > 0">
+          <span class="text-muted">Trang {{ currentPage }} / {{ totalPages }}</span>
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <a class="page-link" href="javascript:void(0)" (click)="goToPage(currentPage - 1)">Trước</a>
+            </li>
+            <li class="page-item" *ngFor="let p of pageNumbers" [class.active]="p === currentPage">
+              <a class="page-link" href="javascript:void(0)" (click)="goToPage(p)">{{ p }}</a>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <a class="page-link" href="javascript:void(0)" (click)="goToPage(currentPage + 1)">Sau</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

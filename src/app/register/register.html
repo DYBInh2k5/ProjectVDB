@@ -1,0 +1,249 @@
+<div class="row justify-content-center">
+	<div class="col-lg-5">
+		<div class="card shadow-lg border-0 rounded-lg mt-5">
+			<div class="card-header"><h3 class="text-center font-weight-light my-4">Register</h3></div>
+				<div class="card-body">
+		
+<form [formGroup]="frmRegister" (ngSubmit)="createUser()">
+	<div *ngIf="errorMessage" class="alert alert-danger mb-3">{{ errorMessage }}</div>
+	<div *ngIf="isSubmitting" class="alert alert-info mb-3">Creating account…</div>
+
+	<div class="form-floating mb-3">
+		<input id="displayName" type="text" class="form-control" placeholder="Your name"
+			   formControlName="displayName" [disabled]="isSubmitting"
+			   [class.is-invalid]="f['displayName'].invalid && (f['displayName'].dirty || f['displayName'].touched)">
+		<label for="displayName">Full name</label>
+		<div class="mt-2" *ngIf="f['displayName'].invalid && (f['displayName'].dirty || f['displayName'].touched)">
+			<small *ngIf="f['displayName'].hasError('required')" class="text-danger">Full name is required.</small>
+			<small *ngIf="f['displayName'].hasError('minlength')" class="text-danger">Minimum 2 characters.</small>
+		</div>
+	</div>
+
+	<div class="form-floating mb-3">
+		<input id="email" type="email" class="form-control" placeholder="name@example.com"
+			   formControlName="email" [disabled]="isSubmitting"
+			   [class.is-invalid]="f['email'].invalid && (f['email'].dirty || f['email'].touched)">
+		<label for="email">Email address</label>
+		<div class="mt-2" *ngIf="f['email'].invalid && (f['email'].dirty || f['email'].touched)">
+			<small *ngIf="f['email'].hasError('required')" class="text-danger">Email is required.</small>
+			<small *ngIf="f['email'].hasError('email')" class="text-danger">Please enter a valid email.</small>
+		</div>
+	</div>
+
+		<!-- Extended Profile Fields -->
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="firstName" type="text" class="form-control" placeholder="First name"
+								 formControlName="firstName" [disabled]="isSubmitting">
+					<label for="firstName">First name (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="lastName" type="text" class="form-control" placeholder="Last name"
+								 formControlName="lastName" [disabled]="isSubmitting">
+					<label for="lastName">Last name (optional)</label>
+				</div>
+			</div>
+		</div>
+
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="username" type="text" class="form-control" placeholder="Username"
+								 formControlName="username" [disabled]="isSubmitting">
+					<label for="username">Username (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="phone" type="text" class="form-control" placeholder="Phone number"
+								 formControlName="phone" [disabled]="isSubmitting"
+								 [class.is-invalid]="f['phone'].invalid && (f['phone'].dirty || f['phone'].touched)">
+					<label for="phone">Phone (optional)</label>
+					<div class="mt-2" *ngIf="f['phone'].invalid && (f['phone'].dirty || f['phone'].touched)">
+							<small class="text-danger">Please enter a valid phone number.</small>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="dateOfBirth" type="date" class="form-control" placeholder="YYYY-MM-DD"
+								 formControlName="dateOfBirth" [disabled]="isSubmitting">
+					<label for="dateOfBirth">Date of birth (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<select id="gender" class="form-select" formControlName="gender" [disabled]="isSubmitting">
+						<option value="">Prefer not to say</option>
+						<option value="male">Male</option>
+						<option value="female">Female</option>
+						<option value="other">Other</option>
+					</select>
+					<label for="gender">Gender</label>
+				</div>
+			</div>
+		</div>
+
+		<!-- Address -->
+		<div class="form-floating mb-3">
+			<input id="address1" type="text" class="form-control" placeholder="Address line 1" formControlName="address1" [disabled]="isSubmitting">
+			<label for="address1">Address line 1 (optional)</label>
+		</div>
+		<div class="form-floating mb-3">
+			<input id="address2" type="text" class="form-control" placeholder="Address line 2" formControlName="address2" [disabled]="isSubmitting">
+			<label for="address2">Address line 2 (optional)</label>
+		</div>
+		<div class="row g-3">
+			<div class="col-md-4">
+				<div class="form-floating mb-3">
+					<input id="city" type="text" class="form-control" placeholder="City" formControlName="city" [disabled]="isSubmitting">
+					<label for="city">City</label>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-floating mb-3">
+					<input id="state" type="text" class="form-control" placeholder="State" formControlName="state" [disabled]="isSubmitting">
+					<label for="state">State</label>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-floating mb-3">
+					<input id="postalCode" type="text" class="form-control" placeholder="Postal code" formControlName="postalCode" [disabled]="isSubmitting">
+					<label for="postalCode">Postal code</label>
+				</div>
+			</div>
+		</div>
+		<div class="form-floating mb-3">
+			<input id="country" type="text" class="form-control" placeholder="Country" formControlName="country" [disabled]="isSubmitting">
+			<label for="country">Country</label>
+		</div>
+
+		<!-- Profile extras -->
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="avatarUrl" type="text" class="form-control" placeholder="Avatar URL" formControlName="avatarUrl" [disabled]="isSubmitting">
+					<label for="avatarUrl">Avatar URL (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="website" type="text" class="form-control" placeholder="Website" formControlName="website" [disabled]="isSubmitting">
+					<label for="website">Website (optional)</label>
+				</div>
+			</div>
+		</div>
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="company" type="text" class="form-control" placeholder="Company" formControlName="company" [disabled]="isSubmitting">
+					<label for="company">Company (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="jobTitle" type="text" class="form-control" placeholder="Job title" formControlName="jobTitle" [disabled]="isSubmitting">
+					<label for="jobTitle">Job title (optional)</label>
+				</div>
+			</div>
+		</div>
+		<div class="form-floating mb-3">
+			<textarea id="bio" class="form-control" placeholder="Short bio" style="height: 80px" formControlName="bio" [disabled]="isSubmitting"></textarea>
+			<label for="bio">Bio (optional)</label>
+		</div>
+
+		<!-- Preferences -->
+		<div class="row g-3">
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="language" type="text" class="form-control" placeholder="Language" formControlName="language" [disabled]="isSubmitting">
+					<label for="language">Language (optional)</label>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="form-floating mb-3">
+					<input id="timezone" type="text" class="form-control" placeholder="Timezone" formControlName="timezone" [disabled]="isSubmitting">
+					<label for="timezone">Timezone (optional)</label>
+				</div>
+			</div>
+		</div>
+		<div class="row g-3 mb-2">
+			<div class="col-md-4">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" id="newsletter" formControlName="newsletter" [disabled]="isSubmitting">
+					<label class="form-check-label" for="newsletter">Subscribe newsletter</label>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" id="marketingConsent" formControlName="marketingConsent" [disabled]="isSubmitting">
+					<label class="form-check-label" for="marketingConsent">Marketing consent</label>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-check">
+					<input class="form-check-input" type="checkbox" id="darkMode" formControlName="darkMode" [disabled]="isSubmitting">
+					<label class="form-check-label" for="darkMode">Dark mode</label>
+				</div>
+			</div>
+		</div>
+
+	<div class="form-floating mb-3">
+		<input id="password" type="password" class="form-control" placeholder="Enter password"
+			   formControlName="password" [disabled]="isSubmitting"
+			   [class.is-invalid]="f['password'].invalid && (f['password'].dirty || f['password'].touched)">
+		<label for="password">Password</label>
+		<div class="mt-2" *ngIf="f['password'].invalid && (f['password'].dirty || f['password'].touched)">
+			<small *ngIf="f['password'].hasError('required')" class="text-danger">Password is required.</small>
+			<small *ngIf="f['password'].hasError('minlength')" class="text-danger">Minimum 6 characters.</small>
+		</div>
+	</div>
+
+	<div class="form-floating mb-3">
+		<input id="ConfirmPassword" type="password" class="form-control" placeholder="Confirm password"
+			   formControlName="ConfirmPassword" [disabled]="isSubmitting"
+			   [class.is-invalid]="f['ConfirmPassword'].invalid && (f['ConfirmPassword'].dirty || f['ConfirmPassword'].touched)">
+		<label for="ConfirmPassword">Confirm Password</label>
+		<div class="mt-2" *ngIf="(f['ConfirmPassword'].touched || f['ConfirmPassword'].dirty) && f['ConfirmPassword'].invalid">
+			<small *ngIf="f['ConfirmPassword'].hasError('required')" class="text-danger">Confirm password is required.</small>
+			<small *ngIf="f['ConfirmPassword'].hasError('mustMatch')" class="text-danger">Passwords must match.</small>
+		</div>
+	</div>
+
+	<div class="form-check mb-3">
+		<input class="form-check-input" type="checkbox" id="acceptTerms" formControlName="acceptTerms" [disabled]="isSubmitting">
+		<label class="form-check-label" for="acceptTerms">
+			I agree to the terms and privacy policy
+		</label>
+		<div class="mt-1" *ngIf="f['acceptTerms'].invalid && (f['acceptTerms'].dirty || f['acceptTerms'].touched)">
+			<small class="text-danger">You must accept the terms to continue.</small>
+		</div>
+	</div>
+
+	<div class="d-grid">
+		<button type="submit" [disabled]="frmRegister.invalid || isSubmitting" class="btn btn-primary">
+		  <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+		  Create Account
+		</button>
+	</div>
+</form>
+
+<div class="form-group mt-3">
+	<button type="button" class="btn btn-outline-secondary form-control" (click)="auth1.loginWithGoogle()" [disabled]="isSubmitting">
+		<i class="fab fa-google me-2"></i>Login with Google
+	</button>
+</div>
+			</div>
+
+			<div class="card-footer text-center py-3">
+				<div class="small"><a routerLink="/login">Have an account? Go to login</a></div>
+			</div>
+		</div>
+	</div>
+</div>

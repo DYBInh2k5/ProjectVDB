@@ -1,0 +1,35 @@
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="m-0">Product Detail</h5>
+    <a [routerLink]="['/']" class="btn btn-sm btn-secondary">Back</a>
+  </div>
+  <div class="card-body" *ngIf="item$ | async as item; else loading">
+    <div class="row g-3">
+      <div class="col-md-4" *ngIf="item.imageUrl">
+        <img [src]="item.imageUrl" class="img-fluid rounded border" alt="image" />
+      </div>
+      <div class="col-md-8">
+        <h4 class="mb-2">{{ item.name || item.title }}</h4>
+        <div class="text-muted mb-3">ID: {{ productId }}</div>
+        <div class="mb-2"><strong>Category:</strong> {{ item.category || '-' }}</div>
+        <div class="mb-2"><strong>Brand:</strong> {{ item.brand || '-' }}</div>
+        <div class="mb-2"><strong>SKU:</strong> {{ item.sku || '-' }}</div>
+        <div class="mb-2"><strong>Price:</strong> {{ item.price | number:'1.0-2' }}</div>
+        <div class="mb-2"><strong>Quantity:</strong> {{ item.quantity }}</div>
+        <div class="mb-2"><strong>Status:</strong> {{ item.available ? 'Available' : 'Unavailable' }}</div>
+        <div class="mb-2"><strong>Rating:</strong> {{ item.rating || '-' }}</div>
+        <div class="mb-2"><strong>Description:</strong></div>
+        <p class="mb-0">{{ item.description || 'No description' }}</p>
+      </div>
+    </div>
+
+    <hr class="my-4" />
+    <div class="d-flex gap-2">
+      <a [routerLink]="['reviews']" class="btn btn-primary">View Reviews</a>
+      <a [routerLink]="['/']" class="btn btn-outline-secondary">Back to Home</a>
+    </div>
+  </div>
+  <ng-template #loading>
+    <div class="p-4 text-center text-muted">Loading product...</div>
+  </ng-template>
+</div>

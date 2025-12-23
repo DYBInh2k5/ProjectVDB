@@ -1,0 +1,101 @@
+<div class="container-fluid px-4">
+  <h1 class="mt-4">Hồ sơ cá nhân</h1>
+  <ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item"><a routerLink="/dashboard">Dashboard</a></li>
+    <li class="breadcrumb-item active">Profile</li>
+  </ol>
+
+  <div *ngIf="loading" class="alert alert-info">Đang tải hồ sơ...</div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+  <form [formGroup]="frm" (ngSubmit)="save()" class="row g-3" *ngIf="!loading">
+    <div class="col-md-6">
+      <label class="form-label">Tên hiển thị</label>
+      <input type="text" class="form-control" formControlName="displayName" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" formControlName="email" [disabled]="true">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Số điện thoại</label>
+      <input type="text" class="form-control" formControlName="phone">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Ảnh đại diện</label>
+      <app-image-upload 
+        [imageUrl]="frm.value.avatarUrl || null" 
+        (imageUrlChange)="frm.patchValue({avatarUrl: $event})"
+        storagePath="avatars">
+      </app-image-upload>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Giới thiệu</label>
+      <textarea rows="3" class="form-control" formControlName="bio"></textarea>
+    </div>
+
+    <div class="col-12">
+      <h5 class="mt-3">Địa chỉ</h5>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Địa chỉ 1</label>
+      <input type="text" class="form-control" formControlName="address1">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Địa chỉ 2</label>
+      <input type="text" class="form-control" formControlName="address2">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Thành phố</label>
+      <input type="text" class="form-control" formControlName="city">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Tỉnh/Bang</label>
+      <input type="text" class="form-control" formControlName="state">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Mã bưu điện</label>
+      <input type="text" class="form-control" formControlName="postalCode">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Quốc gia</label>
+      <input type="text" class="form-control" formControlName="country">
+    </div>
+
+    <div class="col-12">
+      <h5 class="mt-3">Tuỳ chọn</h5>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Ngôn ngữ</label>
+      <input type="text" class="form-control" formControlName="language" placeholder="vi, en...">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Múi giờ</label>
+      <input type="text" class="form-control" formControlName="timezone" placeholder="UTC+7">
+    </div>
+    <div class="col-md-4 form-check ms-3">
+      <input id="newsletter" class="form-check-input" type="checkbox" formControlName="newsletter">
+      <label class="form-check-label" for="newsletter">Nhận bản tin</label>
+    </div>
+    <div class="col-md-4 form-check">
+      <input id="marketingConsent" class="form-check-input" type="checkbox" formControlName="marketingConsent">
+      <label class="form-check-label" for="marketingConsent">Chấp nhận marketing</label>
+    </div>
+    <div class="col-md-4 form-check">
+      <input id="darkMode" class="form-check-input" type="checkbox" formControlName="darkMode">
+      <label class="form-check-label" for="darkMode">Chế độ tối</label>
+    </div>
+
+    <div class="col-12 mt-3">
+      <button class="btn btn-primary me-2" type="submit" [disabled]="saving || frm.invalid">
+        <span *ngIf="!saving">Lưu</span>
+        <span *ngIf="saving" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span *ngIf="saving" class="ms-2">Đang lưu...</span>
+      </button>
+      <button class="btn btn-secondary" type="button" (click)="reset()" [disabled]="saving">Tải lại</button>
+    </div>
+  </form>
+</div>

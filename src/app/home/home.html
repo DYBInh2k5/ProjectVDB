@@ -1,0 +1,540 @@
+<div class="container-fluid px-4">
+                        <h1 class="mt-4">Static Navigation</h1>
+                        <ol class="breadcrumb mb-4">
+                            <li class="breadcrumb-item"><a href="index.html">Dashboard</a></li>
+                            <li class="breadcrumb-item active">Static Navigation</li>
+                        </ol>
+
+
+
+
+<h2> Thêm sửa xóa item</h2>
+<input #itemName type="text" placeholder="Item Name" />
+
+
+
+<button (click)="updateItem(itemName.value)">Update Item</button>
+
+
+
+
+<button (click)="deleteItem(itemName.value)">Delete Item</button>
+
+
+
+
+<button (click)="showPopup = true">Insert Item</button>
+
+
+<div class="popup-backdrop" *ngIf="showPopup">
+  <div class="popup">
+    <h3>Thêm Item Mới</h3>
+    <input type="text" placeholder="Tên sản phẩm" [(ngModel)]="newItemName" [disabled]="isSubmitting" />
+    <div class="popup-buttons">
+      <button (click)="addItem(newItemName)" [disabled]="isSubmitting || !newItemName">
+        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+        {{ isSubmitting ? 'Đang thêm...' : 'Thêm' }}
+      </button>
+      <button (click)="showPopup = false" [disabled]="isSubmitting">Hủy</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+                         <h2>Danh sách sản phẩm</h2>
+
+                        <!-- Success/Error Messages -->
+                        <div class="alert alert-success alert-dismissible fade show" *ngIf="successMessage">
+                          {{ successMessage }}
+                          <button type="button" class="btn-close" (click)="successMessage = null"></button>
+                        </div>
+                        <div class="alert alert-danger alert-dismissible fade show" *ngIf="errorMessage">
+                          {{ errorMessage }}
+                          <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+                        </div>
+
+                        <!-- Advanced Filter Panel -->
+                        <div class="card shadow-sm mb-4">
+                          <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-filter"></i> Bộ lọc nâng cao</h5>
+                          </div>
+                          <div class="card-body">
+                            <div class="row">
+                              <!-- Search -->
+                              <div class="container-fluid px-4">
+                                <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+                                  <div>
+                                    <h2 class="mb-0">Items (Firestore)</h2>
+                                    <small class="text-muted">Thêm / sửa / xóa trực tiếp trên collection <code>items</code></small>
+                                  </div>
+                                  <div class="d-flex gap-2">
+                                    <button class="btn btn-primary" (click)="showPopup = true">
+                                      <i class="fas fa-plus me-2"></i> Thêm Item
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <!-- Add Item Modal -->
+                                <div class="popup-backdrop" *ngIf="showPopup">
+                                  <div class="popup card shadow-lg" style="width: 420px; max-width: 90%;">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                      <h5 class="mb-0">Thêm Item mới</h5>
+                                      <button type="button" class="btn-close" aria-label="Close" (click)="showPopup = false" [disabled]="isSubmitting"></button>
+                                    </div>
+                                    <div class="card-body">
+                                      <label class="form-label">Tên sản phẩm</label>
+                                      <input type="text" class="form-control" placeholder="Ví dụ: iPhone 15 Pro" [(ngModel)]="newItemName" [disabled]="isSubmitting">
+                                      <small class="text-muted">Chỉ cần tên, các trường khác sẽ dùng giá trị mặc định.</small>
+                                    </div>
+                                    <div class="card-footer d-flex justify-content-end gap-2">
+                                      <button class="btn btn-secondary" (click)="showPopup = false" [disabled]="isSubmitting">Hủy</button>
+                                      <button class="btn btn-primary" (click)="addItem(newItemName)" [disabled]="isSubmitting || !newItemName">
+                                        <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-2"></span>
+                                        {{ isSubmitting ? 'Đang thêm...' : 'Thêm' }}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <h2>Danh sách sản phẩm</h2>
+                              </div>
+                            </div>
+                            
+                            <div class="row">
+                              <!-- Search -->
+                              <div class="col-md-4 mb-3">
+                                <label class="form-label">Tìm kiếm</label>
+                                <input
+                                  type="text"
+                                  class="form-control"
+                                  placeholder="Nhập tên, mô tả, SKU, hoặc brand..."
+                                  [(ngModel)]="searchQuery"
+                                  (input)="onSearchInput()"
+                                />
+                                <small class="text-muted">Lọc theo tên, mô tả, SKU, brand (client-side).</small>
+                              </div>
+
+                              <!-- Category -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Danh mục</label>
+                                <select class="form-select" [(ngModel)]="filterCategory" (change)="applyFiltersAndSync()">
+                                  <option value="">Tất cả</option>
+                                  <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+                                </select>
+                              </div>
+
+                              <!-- Brand -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Thương hiệu</label>
+                                <select class="form-select" [(ngModel)]="filterBrand" (change)="applyFiltersAndSync()">
+                                  <option value="">Tất cả</option>
+                                  <option *ngFor="let b of brands" [value]="b">{{ b }}</option>
+                                </select>
+                              </div>
+
+                              <!-- Status -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Trạng thái</label>
+                                <select class="form-select" [(ngModel)]="filterStatus" (change)="applyFiltersAndSync()">
+                                  <option value="">Tất cả</option>
+                                  <option value="in-stock">Còn hàng</option>
+                                  <option value="out-of-stock">Hết hàng</option>
+                                </select>
+                              </div>
+
+                              <!-- Rating -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Đánh giá tối thiểu</label>
+                                <select class="form-select" [(ngModel)]="filterMinRating" (change)="applyFiltersAndSync()">
+                                  <option [ngValue]="null">Tất cả</option>
+                                  <option [ngValue]="1">⭐ 1+</option>
+                                  <option [ngValue]="2">⭐ 2+</option>
+                                  <option [ngValue]="3">⭐ 3+</option>
+                                  <option [ngValue]="4">⭐ 4+</option>
+                                  <option [ngValue]="5">⭐ 5</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            <div class="row">
+                              <!-- Price min -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Giá từ</label>
+                                <input type="number" class="form-control" [(ngModel)]="filterMinPrice" (input)="applyFiltersAndSync()" min="0" />
+                              </div>
+
+                              <!-- Price max -->
+                              <div class="col-md-2 mb-3">
+                                <label class="form-label">Giá đến</label>
+                                <input type="number" class="form-control" [(ngModel)]="filterMaxPrice" (input)="applyFiltersAndSync()" min="0" />
+                              </div>
+
+                              <!-- Clear Button -->
+                              <div class="col-md-2 mb-3 d-flex align-items-end">
+                                <button class="btn btn-secondary w-100" (click)="clearFilters()">
+                                  <i class="fas fa-redo"></i> Xóa bộ lọc
+                                </button>
+                              </div>
+                              
+                              <!-- Results Count -->
+                              <div class="col-md-6 mb-3 d-flex align-items-end">
+                                <div class="alert alert-info mb-0 w-100">
+                                  <i class="fas fa-info-circle"></i> Hiển thị <strong>{{ filteredItems.length }}</strong> / {{ allItems.length }} sản phẩm
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="card shadow-lg mb-4">
+                          <div class="card-body p-0">
+                            <div class="table-responsive">
+                              <table class="table mb-0">
+                                <thead>
+                                  <tr>
+                                    <th>Ảnh</th>
+                                    <th>Thông tin</th>
+                                    <th>Danh mục</th>
+                                    <th>Giá</th>
+                                    <th>Kho</th>
+                                    <th>Đánh giá</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let item of paginatedItems">
+                                    <td>
+                                      <img [src]="item.imageUrl || 'https://via.placeholder.com/60'" 
+                                           alt="Product" 
+                                           style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
+                                    </td>
+                                    <td>
+                                      <strong><a [routerLink]="['/product', item.docid]">{{ item.name }}</a></strong>
+                                      <br><small class="text-muted">{{ item.brand || 'N/A' }}</small>
+                                      <br><small><code>SKU: {{ item.sku || 'N/A' }}</code></small>
+                                      <br><small>{{ item.description }}</small>
+                                      <div *ngIf="item.tags && item.tags.length > 0" class="mt-1">
+                                        <span *ngFor="let tag of item.tags" class="badge bg-info me-1">{{ tag }}</span>
+                                      </div>
+                                      <span *ngIf="item.featured" class="badge bg-warning mt-1">⭐ Nổi bật</span>
+                                    </td>
+                                    <td>
+                                      {{ item.category || 'N/A' }}
+                                      <br><small class="text-muted">{{ item.warehouse || 'N/A' }}</small>
+                                    </td>
+                                    <td>
+                                      <strong class="text-danger">${{ item.price?.toFixed(2) || '0.00' }}</strong>
+                                      <br>
+                                      <small *ngIf="item.originalPrice" class="text-muted">
+                                        <s>${{ item.originalPrice.toFixed(2) }}</s>
+                                      </small>
+                                      <span *ngIf="item.discount" class="badge bg-danger ms-1">-{{ item.discount }}%</span>
+                                      <br>
+                                      <small class="text-muted">Vốn: ${{ item.cost?.toFixed(2) || '0.00' }}</small>
+                                      <br>
+                                      <small class="text-success">Lãi: ${{ item.profit?.toFixed(2) || '0.00' }}</small>
+                                    </td>
+                                    <td>
+                                      <strong>{{ item.quantity || 0 }}</strong> / {{ item.maxStock || '∞' }}
+                                      <br>
+                                      <small class="text-muted">Min: {{ item.minStock || 0 }}</small>
+                                      <br>
+                                      <small class="text-info">Đã bán: {{ item.soldCount || 0 }}</small>
+                                      <br>
+                                      <small *ngIf="item.expiryDate" class="text-warning">
+                                        HSD: {{ item.expiryDate.toDate() | date:'shortDate' }}
+                                      </small>
+                                    </td>
+                                    <td>
+                                      <div *ngIf="item.rating">
+                                        ⭐ {{ item.rating.toFixed(1) }}/5
+                                        <br>
+                                        <small class="text-muted">({{ item.reviewCount || 0 }} reviews)</small>
+                                      </div>
+                                      <small class="text-muted" *ngIf="!item.rating">Chưa có đánh giá</small>
+                                      <br>
+                                      <small class="text-info">👁️ {{ item.viewCount || 0 }} lượt xem</small>
+                                    </td>
+                                    <td>
+                                      <span [class]="item.status === 'out-of-stock' ? 'badge bg-danger' : 'badge bg-success'">
+                                        {{ item.status === 'out-of-stock' ? 'Hết hàng' : 'Còn hàng' }}
+                                      </span>
+                                      <br>
+                                      <span [class]="item.available ? 'badge bg-success mt-1' : 'badge bg-secondary mt-1'">
+                                        {{ item.available ? 'Đang bán' : 'Ngừng bán' }}
+                                      </span>
+                                      <br>
+                                      <small class="text-muted mt-1">{{ item.supplier || 'N/A' }}</small>
+                                      <br>
+                                      <small class="text-muted">
+                                        Tạo: {{ item.createdAt ? (item.createdAt.toDate() | date:'short') : 'N/A' }}
+                                      </small>
+                                      <br>
+                                      <small class="text-muted" *ngIf="item.updatedAt">
+                                        Sửa: {{ item.updatedAt.toDate() | date:'short' }}
+                                      </small>
+                                    </td>
+                                    <td>
+                                      <button class="btn btn-sm btn-primary" (click)="startEdit(item)" [disabled]="isSubmitting">
+                                        <i class="fas fa-edit"></i> Sửa
+                                      </button>
+                                      <button class="btn btn-sm btn-danger mt-1" (click)="deleteItem(item.docid)" [disabled]="isSubmitting">
+                                        <i class="fas fa-trash"></i> Xóa
+                                      </button>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                          <!-- Pagination Controls -->
+                          <div class="card-footer d-flex justify-content-between align-items-center">
+                            <div>
+                              <label class="me-2">Hiển thị:</label>
+                              <select class="form-select form-select-sm d-inline-block w-auto" 
+                                      [(ngModel)]="pageSize" 
+                                      (change)="changePageSize(pageSize)">
+                                <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+                              </select>
+                              <span class="ms-3 text-muted">
+                                Tổng: {{ filteredItems.length }} sản phẩm (Trang {{ currentPage }}/{{ totalPages }})
+                              </span>
+                            </div>
+                            <nav>
+                              <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item" [class.disabled]="currentPage === 1">
+                                  <a class="page-link" (click)="goToPage(currentPage - 1)" href="javascript:void(0)">Trước</a>
+                                </li>
+                                <li *ngFor="let page of pageNumbers" 
+                                    class="page-item" 
+                                    [class.active]="page === currentPage">
+                                  <a class="page-link" (click)="goToPage(page)" href="javascript:void(0)">{{ page }}</a>
+                                </li>
+                                <li class="page-item" [class.disabled]="currentPage === totalPages">
+                                  <a class="page-link" (click)="goToPage(currentPage + 1)" href="javascript:void(0)">Sau</a>
+                                </li>
+                              </ul>
+                            </nav>
+                          </div>
+                        </div>
+
+                        <!-- Edit Form Popup -->
+                        <div class="modal" [style.display]="editMode ? 'block' : 'none'" *ngIf="editMode && editingItem">
+                          <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                            <div class="modal-content">
+                              <div class="modal-header bg-primary text-white">
+                                <h5 class="modal-title">Chỉnh sửa sản phẩm: {{ editingItem.name }}</h5>
+                                <button type="button" class="btn-close btn-close-white" (click)="cancelEdit()"></button>
+                              </div>
+                              <div class="modal-body">
+                            <form>
+                              <div class="row">
+                                <!-- Thông tin cơ bản -->
+                                <div class="col-md-6">
+                                  <h6>Thông tin cơ bản</h6>
+                                  <div class="mb-3">
+                                    <label class="form-label">Tên sản phẩm *</label>
+                                    <input type="text" class="form-control" [(ngModel)]="editingItem.name" name="name" required>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">Mô tả</label>
+                                    <textarea class="form-control" [(ngModel)]="editingItem.description" name="description" rows="2"></textarea>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Danh mục</label>
+                                      <input type="text" class="form-control" [(ngModel)]="editingItem.category" name="category">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Thương hiệu</label>
+                                      <input type="text" class="form-control" [(ngModel)]="editingItem.brand" name="brand">
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">SKU</label>
+                                      <input type="text" class="form-control" [(ngModel)]="editingItem.sku" name="sku">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Trạng thái</label>
+                                      <select class="form-control" [(ngModel)]="editingItem.status" name="status">
+                                        <option value="in-stock">Còn hàng</option>
+                                        <option value="out-of-stock">Hết hàng</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">URL ảnh</label>
+                                    <input type="text" class="form-control" [(ngModel)]="editingItem.imageUrl" name="imageUrl">
+                                  </div>
+                                </div>
+
+                                <!-- Giá và kho -->
+                                <div class="col-md-6">
+                                  <h6>Giá và kho hàng</h6>
+                                  <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Giá gốc ($)</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.originalPrice" name="originalPrice" step="0.01">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Giá bán ($)</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.price" name="price" step="0.01">
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Giảm giá (%)</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.discount" name="discount" min="0" max="100">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Giá vốn ($)</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.cost" name="cost" step="0.01">
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                      <label class="form-label">Số lượng</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.quantity" name="quantity">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                      <label class="form-label">Min Stock</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.minStock" name="minStock">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                      <label class="form-label">Max Stock</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.maxStock" name="maxStock">
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Kho</label>
+                                      <input type="text" class="form-control" [(ngModel)]="editingItem.warehouse" name="warehouse">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                      <label class="form-label">Nhà cung cấp</label>
+                                      <input type="text" class="form-control" [(ngModel)]="editingItem.supplier" name="supplier">
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <!-- Tracking và phân loại -->
+                                <div class="col-md-12">
+                                  <h6>Tracking & Phân loại</h6>
+                                  <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                      <label class="form-label">Lượt xem</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.viewCount" name="viewCount">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                      <label class="form-label">Đã bán</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.soldCount" name="soldCount">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                      <label class="form-label">Rating (1-5)</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.rating" name="rating" min="0" max="5" step="0.1">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                      <label class="form-label">Số reviews</label>
+                                      <input type="number" class="form-control" [(ngModel)]="editingItem.reviewCount" name="reviewCount">
+                                    </div>
+                                  </div>
+                                  <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                      <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" [(ngModel)]="editingItem.featured" name="featured" id="featured">
+                                        <label class="form-check-label" for="featured">Sản phẩm nổi bật</label>
+                                      </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                      <div class="form-check">
+                                        <input type="checkbox" class="form-check-input" [(ngModel)]="editingItem.available" name="available" id="available">
+                                        <label class="form-check-label" for="available">Còn kinh doanh</label>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                                </form>
+                              </div>
+                              <div class="modal-footer">
+                                <div class="alert alert-danger w-100" *ngIf="errorMessage && editMode">
+                                  {{ errorMessage }}
+                                </div>
+                                <button type="button" class="btn btn-success" (click)="saveEdit()" [disabled]="isSubmitting">
+                                  <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm me-1"></span>
+                                  <i class="fas fa-save" *ngIf="!isSubmitting"></i> 
+                                  {{ isSubmitting ? 'Đang lưu...' : 'Lưu thay đổi' }}
+                                </button>
+                                <button type="button" class="btn btn-secondary" (click)="cancelEdit()" [disabled]="isSubmitting">
+                                  <i class="fas fa-times"></i> Hủy
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="modal-backdrop fade show" *ngIf="editMode"></div>
+
+
+
+
+<!--<ul>
+    @for(item1 of items2; track  item1.id ) {
+        <li> {{ item1.name }} </li>
+        <li>{{ item1.docid}}</li>
+    }
+
+</ul> -->
+<!-- <h2> Thêm sửa xóa item</h2>
+<input #itemName type="text" placeholder="Item Name" />
+
+
+
+<button (click)="updateItem(itemName.value)">Update Item</button>
+<button (click)="deleteItem(itemName.value)">Delete Item</button>
+
+
+
+
+<button (click)="showPopup = true">Insert (Popup)</button>
+
+
+<div class="popup-backdrop" *ngIf="showPopup">
+  <div class="popup">
+    <h3>Thêm Item Mới</h3>
+    <input type="text" placeholder="Item Name" />
+    <div class="popup-buttons">
+      <button (click)="addItem(itemName.value)">Add Item</button>
+      <button (click)="showPopup = false">Hủy</button>
+    </div>
+  </div>
+</div> -->
+
+
+
+
+
+
+
+
+
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <p class="mb-0">
+                                    This page is an example of using static navigation. By removing the
+                                    <code>.sb-nav-fixed</code>
+                                    class from the
+                                    <code>body</code>
+                                    , the top navigation and side navigation will become static on scroll. Scroll down this page to see an example.
+                                </p>
+                            </div>
+                        </div>
+                        <div style="height: 100vh"></div>
+                        <div class="card mb-4"><div class="card-body">When scrolling, the navigation stays at the top of the page. This is the end of the static navigation demo.</div></div>
+                    </div>
